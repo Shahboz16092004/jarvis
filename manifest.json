@@ -1,0 +1,20 @@
+{
+  "name": "J.A.R.V.I.S.",
+  "short_name": "JARVIS",
+  "description": "Just A Rather Very Intelligent System — Personal AI Assistant",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000a1a",
+  "theme_color": "#000a1a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%23000a1a'/><circle cx='96' cy='96' r='70' fill='none' stroke='%2300d4ff' stroke-width='4' opacity='0.6'/><circle cx='96' cy='96' r='50' fill='url(%23g)'/><defs><radialGradient id='g' cx='40%25' cy='40%25'><stop offset='0%25' stop-color='%2300d4ff' stop-opacity='0.8'/><stop offset='100%25' stop-color='%23000f30'/></radialGradient></defs><text x='96' y='104' font-family='monospace' font-size='22' font-weight='bold' fill='%2300d4ff' text-anchor='middle' letter-spacing='3'>JARVIS</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "ru"
+}

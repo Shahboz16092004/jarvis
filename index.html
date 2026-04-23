@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>J.A.R.V.I.S.</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000a1a;
+  --bg2: #000f24;
+  --blue: #00d4ff;
+  --blue2: #0088cc;
+  --blue-glow: rgba(0,212,255,0.4);
+  --blue-dim: rgba(0,212,255,0.1);
+  --green: #00ff88;
+  --orange: #ff6600;
+  --red: #ff1144;
+  --red-glow: rgba(255,17,68,0.5);
+  --text: #c8e8ff;
+  --text-dim: #4a7a99;
+  --panel: rgba(0,20,50,0.8);
+  --border: rgba(0,212,255,0.2);
+  --font-main: 'Orbitron', monospace;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* ─── BOOT SCREEN ─── */
+#boot {
+  position: fixed; inset:0; z-index:9999;
+  background: #000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+  transition: opacity 0.8s;
+}
+#boot.hide { opacity:0; pointer-events:none; }
+
+.boot-logo {
+  font-family: var(--font-main);
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: var(--blue);
+  text-shadow: 0 0 40px var(--blue), 0 0 80px var(--blue-glow);
+  animation: bootPulse 1s ease-in-out infinite alternate;
+}
+@keyframes bootPulse { from { opacity:0.6; } to { opacity:1; } }
+
+.boot-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+}
+
+.boot-bar-wrap {
+  width: 200px;
+  height: 2px;
+  background: rgba(0,212,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.boot-bar {
+  height: 100%;
+  background: var(--blue);
+  box-shadow: 0 0 10px var(--blue);
+  width: 0%;
+  animation: bootLoad 2.5s ease-out forwards;
+}
+@keyframes bootLoad { to { width: 100%; } }
+
+.boot-lines {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  text-align: center;
+  line-height: 1.8;
+}
+
+/* ─── BACKGROUND GRID ─── */
+body::before {
+  content: '';
+  position: fixed; inset:0; z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+/* ─── MAIN LAYOUT ─── */
+#app {
+  position: relative; z-index:1;
+  display: flex; flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* ─── HEADER ─── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,10,26,0.9);
+  backdrop-filter: blur(10px);
+  position: sticky; top:0; z-index:100;
+}
+.header-logo {
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--blue);
+  text-shadow: 0 0 20px var(--blue-glow);
+}
+.header-time {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+.header-icons { display:flex; gap:12px; }
+.icon-btn {
+  background: none; border:1px solid var(--border);
+  color: var(--blue); padding: 6px 10px;
+  border-radius: 6px; cursor:pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.icon-btn:active { background: var(--blue-dim); }
+
+/* ─── SPHERE SECTION ─── */
+.sphere-section {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 30px 20px 20px;
+  position: relative;
+  min-height: 360px;
+}
+
+/* Ambient glow behind sphere */
+.sphere-ambient {
+  position: absolute;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+  animation: ambientPulse 4s ease-in-out infinite;
+}
+@keyframes ambientPulse {
+  0%,100% { transform: scale(1); opacity:0.5; }
+  50% { transform: scale(1.15); opacity:1; }
+}
+
+/* Outer rotating rings */
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(0,212,255,0.15);
+  animation: ringRotate linear infinite;
+}
+.ring-1 { width:260px; height:260px; animation-duration:20s; border-color: rgba(0,212,255,0.2); }
+.ring-2 { width:300px; height:300px; animation-duration:30s; animation-direction:reverse; border-style: dashed; }
+.ring-3 { width:340px; height:340px; animation-duration:45s; border-color: rgba(0,212,255,0.08); }
+
+@keyframes ringRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Ring dots */
+.ring-1::before, .ring-1::after {
+  content:'';
+  position:absolute;
+  width:6px; height:6px;
+  border-radius:50%;
+  background: var(--blue);
+  box-shadow: 0 0 8px var(--blue);
+}
+.ring-1::before { top:-3px; left:50%; transform: translateX(-50%); }
+.ring-1::after { bottom:-3px; left:50%; transform: translateX(-50%); }
+
+/* ─── THE SPHERE ─── */
+.sphere-container {
+  position: relative;
+  width: 180px; height: 180px;
+  cursor: pointer;
+  z-index:10;
+}
+
+canvas#sphere-canvas {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  display: block;
+  filter: drop-shadow(0 0 30px var(--blue-glow));
+  transition: filter 0.5s;
+}
+
+.sphere-container.alert canvas#sphere-canvas {
+  filter: drop-shadow(0 0 30px var(--red-glow));
+}
+
+/* Sphere inner glow overlay */
+.sphere-glow-overlay {
+  position:absolute; inset:0;
+  border-radius:50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.15), transparent 60%);
+  pointer-events:none;
+}
+
+/* ─── JARVIS SPEECH ─── */
+.jarvis-speech {
+  margin-top: 24px;
+  text-align: center;
+  min-height: 48px;
+  padding: 0 20px;
+  max-width: 380px;
+  z-index:10;
+}
+.speech-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--blue);
+  text-shadow: 0 0 10px var(--blue-glow);
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+}
+
+/* Typing cursor */
+.speech-text::after {
+  content: '█';
+  animation: blink 1s step-end infinite;
+  opacity: 0.7;
+  font-size: 10px;
+}
+@keyframes blink { 0%,100%{opacity:0.7} 50%{opacity:0} }
+
+/* ─── VOICE BUTTON ─── */
+.voice-section {
+  display: flex; justify-content: center;
+  padding: 10px 20px 20px;
+  gap: 16px;
+  z-index:10;
+}
+
+.voice-btn {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #0055aa, #000f30);
+  border: 2px solid var(--blue);
+  box-shadow: 0 0 20px var(--blue-glow), inset 0 0 20px rgba(0,212,255,0.1);
+  cursor: pointer;
+  font-size: 24px;
+  display: flex; align-items:center; justify-content:center;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.voice-btn:active, .voice-btn.recording {
+  box-shadow: 0 0 40px var(--blue), 0 0 80px var(--blue-glow), inset 0 0 30px rgba(0,212,255,0.2);
+  transform: scale(1.05);
+}
+.voice-btn.recording::before {
+  content:'';
+  position:absolute; inset:-4px;
+  border-radius:50%;
+  border: 2px solid var(--blue);
+  animation: recordPulse 1s ease-out infinite;
+}
+@keyframes recordPulse {
+  0% { transform:scale(1); opacity:1; }
+  100% { transform:scale(1.5); opacity:0; }
+}
+
+.ai-btn {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #004422, #000f10);
+  border: 2px solid var(--green);
+  box-shadow: 0 0 15px rgba(0,255,136,0.3);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items:center; justify-content:center;
+  align-self: center;
+  transition: all 0.2s;
+}
+.ai-btn.disabled {
+  border-color: var(--text-dim);
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+/* ─── TABS ─── */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,5,15,0.8);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display:none; }
+
+.tab {
+  flex: 1;
+  min-width: 70px;
+  padding: 12px 6px;
+  text-align: center;
+  font-family: var(--font-main);
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  text-shadow: 0 0 10px var(--blue-glow);
+}
+
+/* ─── PANELS ─── */
+.panel { display:none; padding: 16px; animation: fadeIn 0.3s; }
+.panel.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ─── TASK CARDS ─── */
+.section-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: var(--font-main);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--blue);
+  text-transform: uppercase;
+}
+.add-btn {
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  color: var(--blue);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: all 0.2s;
+}
+.add-btn:active { background: rgba(0,212,255,0.2); }
+
+.task-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+.task-card::before {
+  content:'';
+  position:absolute;
+  left:0; top:0; bottom:0;
+  width: 3px;
+  background: var(--blue);
+  box-shadow: 0 0 10px var(--blue-glow);
+}
+.task-card.overdue::before { background: var(--red); box-shadow: 0 0 10px var(--red-glow); }
+.task-card.done::before { background: var(--green); }
+.task-card.done { opacity: 0.5; }
+
+.task-header { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.task-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text);
+  flex:1;
+  line-height: 1.4;
+}
+.task-done-name { text-decoration: line-through; color: var(--text-dim); }
+
+.task-meta {
+  display:flex; gap:8px; margin-top: 8px; flex-wrap:wrap;
+}
+.task-tag {
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.tag-overdue { background: rgba(255,17,68,0.1); border-color: rgba(255,17,68,0.3); color: var(--red); }
+.tag-soon { background: rgba(255,102,0,0.1); border-color: rgba(255,102,0,0.3); color: var(--orange); }
+.tag-done { background: rgba(0,255,136,0.1); border-color: rgba(0,255,136,0.3); color: var(--green); }
+
+/* Progress bar */
+.task-progress-row {
+  display:flex; align-items:center; gap:10px; margin-top:10px;
+}
+.task-progress-bar {
+  flex:1;
+  height: 4px;
+  background: rgba(0,212,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.task-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue2), var(--blue));
+  box-shadow: 0 0 6px var(--blue-glow);
+  transition: width 0.4s ease;
+}
+.task-progress-fill.done { background: linear-gradient(90deg, #00aa55, var(--green)); }
+.task-pct { font-size: 10px; color: var(--blue); min-width: 34px; text-align:right; }
+
+.task-controls { display:flex; gap:6px; margin-top:10px; }
+.task-ctrl-btn {
+  flex:1;
+  background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor:pointer;
+  font-family: var(--font-mono);
+  transition: all 0.2s;
+  text-align:center;
+}
+.task-ctrl-btn:active { background: var(--blue-dim); color: var(--blue); }
+.task-ctrl-btn.danger { border-color: rgba(255,17,68,0.3); }
+.task-ctrl-btn.danger:active { background: rgba(255,17,68,0.1); color: var(--red); }
+
+/* ─── STATS ─── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--font-main);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--blue);
+  text-shadow: 0 0 20px var(--blue-glow);
+}
+.stat-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+/* Ring chart */
+.ring-chart-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+.ring-chart {
+  width: 140px; height: 140px;
+  position: relative;
+}
+.ring-chart svg { transform: rotate(-90deg); }
+.ring-chart-label {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+}
+.ring-chart-pct {
+  font-family: var(--font-main);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--blue);
+}
+.ring-chart-sub {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+/* AI analysis */
+.ai-analysis {
+  background: linear-gradient(135deg, rgba(0,20,50,0.9), rgba(0,10,30,0.9));
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.ai-analysis-header {
+  font-family: var(--font-main);
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+.ai-analysis-text {
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* ─── SCHEDULE ─── */
+.schedule-slot {
+  display:flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+.slot-time {
+  font-family: var(--font-main);
+  font-size: 11px;
+  color: var(--blue);
+  min-width: 50px;
+}
+.slot-block {
+  flex:1;
+  background: rgba(0,212,255,0.06);
+  border-left: 2px solid var(--blue);
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0;
+  font-size: 11px;
+  color: var(--text);
+}
+.slot-block.task-slot {
+  border-color: var(--green);
+  background: rgba(0,255,136,0.05);
+}
+.slot-block.free { border-color: var(--text-dim); background: rgba(0,212,255,0.02); color: var(--text-dim); }
+
+/* ─── GOALS HIERARCHY ─── */
+.goal-year {
+  background: var(--panel);
+  border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.goal-year-header {
+  padding: 12px 16px;
+  display:flex; align-items:center; justify-content:space-between;
+  cursor:pointer;
+  background: rgba(0,212,255,0.05);
+}
+.goal-year-title {
+  font-family: var(--font-main);
+  font-size: 12px;
+  color: var(--blue);
+  letter-spacing: 2px;
+}
+.goal-children { padding: 0 12px 12px; }
+.goal-month {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.goal-month-header {
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor:pointer;
+  display:flex; justify-content:space-between;
+}
+.goal-month-children { padding: 0 10px 10px; }
+
+/* ─── SETTINGS ─── */
+.settings-group {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.settings-title {
+  font-family: var(--font-main);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--blue);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+.settings-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-label {
+  font-size: 12px;
+  color: var(--text);
+  flex:1;
+}
+.settings-sub {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+input[type="text"], input[type="password"] {
+  width: 100%;
+  background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus { border-color: var(--blue); }
+
+/* Toggle switch */
+.toggle {
+  width: 46px; height: 24px;
+  border-radius: 12px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid var(--border);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+.toggle.on {
+  background: rgba(0,212,255,0.2);
+  border-color: var(--blue);
+}
+.toggle::after {
+  content:'';
+  position:absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: all 0.3s;
+}
+.toggle.on::after {
+  left: 25px;
+  background: var(--blue);
+  box-shadow: 0 0 8px var(--blue-glow);
+}
+
+.save-btn {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.05));
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  padding: 14px;
+  border-radius: 10px;
+  font-family: var(--font-main);
+  font-size: 11px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  margin-top: 8px;
+  box-shadow: 0 0 20px rgba(0,212,255,0.1);
+}
+.save-btn:active { background: rgba(0,212,255,0.25); box-shadow: 0 0 30px rgba(0,212,255,0.3); }
+
+.upload-btn {
+  background: rgba(0,255,136,0.05);
+  border: 1px dashed rgba(0,255,136,0.3);
+  color: var(--green);
+  padding: 14px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+  transition: all 0.2s;
+}
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left:0; right:0;
+  background: rgba(0,5,15,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 200;
+}
+.nav-item {
+  flex:1;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding: 12px 4px;
+  cursor:pointer;
+  transition: all 0.2s;
+  color: var(--text-dim);
+  font-size: 8px;
+  letter-spacing: 1px;
+  font-family: var(--font-main);
+  gap: 4px;
+  border-top: 2px solid transparent;
+}
+.nav-item.active {
+  color: var(--blue);
+  border-top-color: var(--blue);
+  text-shadow: 0 0 10px var(--blue-glow);
+}
+.nav-icon { font-size: 18px; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset:0; z-index:500;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(8px);
+  display:flex; align-items:flex-end;
+  animation: fadeIn 0.2s;
+}
+.modal-overlay.hidden { display:none; }
+.modal {
+  width:100%;
+  background: linear-gradient(180deg, #000f24, #000a1a);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px 40px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease-out;
+}
+@keyframes slideUp { from{transform:translateY(40px)} to{transform:translateY(0)} }
+
+.modal-title {
+  font-family: var(--font-main);
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--blue);
+  text-align: center;
+  margin-bottom: 20px;
+}
+.modal-close {
+  position:absolute; top:16px; right:20px;
+  background:none; border:none; color:var(--text-dim);
+  font-size:20px; cursor:pointer; padding:4px;
+}
+
+.form-group { margin-bottom: 14px; }
+.form-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display:block;
+}
+
+select {
+  width: 100%;
+  background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  outline: none;
+  appearance: none;
+}
+
+/* ─── NOTIFICATION TOAST ─── */
+.toast {
+  position: fixed;
+  top: 80px; left:16px; right:16px;
+  background: linear-gradient(135deg, rgba(0,20,50,0.95), rgba(0,10,30,0.95));
+  border: 1px solid var(--blue);
+  border-radius: 12px;
+  padding: 14px 16px;
+  z-index: 1000;
+  box-shadow: 0 0 30px rgba(0,212,255,0.2);
+  animation: toastIn 0.3s ease-out;
+  display:none;
+}
+.toast.show { display:block; }
+.toast.alert { border-color: var(--red); box-shadow: 0 0 30px var(--red-glow); }
+@keyframes toastIn { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+.toast-msg { font-size: 12px; color: var(--text); line-height: 1.5; }
+
+/* ─── CELEBRATE ─── */
+.celebrate-overlay {
+  position:fixed; inset:0; z-index:800;
+  pointer-events:none;
+  display:none;
+}
+.celebrate-overlay.show { display:block; }
+
+/* ─── CHAT ─── */
+.chat-messages {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.chat-msg {
+  margin-bottom: 12px;
+  animation: fadeIn 0.3s;
+}
+.chat-msg-jarvis .chat-bubble {
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 0 12px 12px 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--blue);
+  display:inline-block;
+  max-width: 90%;
+}
+.chat-msg-user {
+  text-align:right;
+}
+.chat-msg-user .chat-bubble {
+  background: rgba(0,50,100,0.6);
+  border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 12px 0 12px 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text);
+  display:inline-block;
+  max-width: 90%;
+}
+
+.chat-input-row {
+  display:flex; gap:8px;
+}
+.chat-input {
+  flex:1;
+  background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  outline: none;
+}
+.chat-send {
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  color: var(--blue);
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor:pointer;
+  font-size: 16px;
+}
+
+/* ─── MISC ─── */
+.empty-state {
+  text-align: center;
+  padding: 30px;
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 2;
+}
+.empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}
+
+.ai-badge {
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.3);
+  color: var(--green);
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+}
+
+.loading-dots::after {
+  content: '...';
+  animation: dots 1.5s steps(4, end) infinite;
+}
+@keyframes dots {
+  0%{content:''}
+  25%{content:'.'}
+  50%{content:'..'}
+  75%,100%{content:'...'}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div class="boot-logo">J.A.R.V.I.S.</div>
+  <div class="boot-sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+  <div class="boot-bar-wrap"><div class="boot-bar"></div></div>
+  <div class="boot-lines" id="boot-lines">
+    ИНИЦИАЛИЗАЦИЯ ЯДРА...<br>
+    ЗАГРУЗКА НЕЙРОННЫХ ЦЕПЕЙ...<br>
+    ПОДКЛЮЧЕНИЕ К БАЗЕ ДАННЫХ...<br>
+    ГОТОВ К РАБОТЕ, СЭР.
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-msg" id="toast-msg"></div>
+</div>
+
+<!-- CELEBRATE -->
+<div class="celebrate-overlay" id="celebrate"></div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay hidden" id="task-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('task-modal')">✕</button>
+    <div class="modal-title">НОВАЯ ЗАДАЧА</div>
+    <div class="form-group">
+      <label class="form-label">Название задачи</label>
+      <input type="text" id="new-task-name" placeholder="Введите задачу...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Дедлайн (дата и время)</label>
+      <input type="text" id="new-task-deadline" placeholder="2025-06-15 14:00">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Уровень</label>
+      <select id="new-task-level">
+        <option value="day">Задача на день</option>
+        <option value="month">Задача на месяц</option>
+        <option value="year">Цель на год</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Год (если цель/месяц)</label>
+      <input type="text" id="new-task-year" placeholder="2025">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Месяц (если цель на месяц)</label>
+      <input type="text" id="new-task-month" placeholder="Июнь">
+    </div>
+    <button class="save-btn" onclick="addTask()">⊕ ДОБАВИТЬ ЗАДАЧУ</button>
+  </div>
+</div>
+
+<!-- PROGRESS MODAL -->
+<div class="modal-overlay hidden" id="progress-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('progress-modal')">✕</button>
+    <div class="modal-title">ПРОГРЕСС ЗАДАЧИ</div>
+    <div id="progress-task-name" style="text-align:center;color:var(--text);font-size:13px;margin-bottom:20px;line-height:1.5;"></div>
+    <div class="form-group">
+      <label class="form-label">Процент выполнения: <span id="progress-val-label">50%</span></label>
+      <input type="range" id="progress-slider" min="1" max="100" value="50"
+        style="width:100%;accent-color:var(--blue);cursor:pointer;"
+        oninput="document.getElementById('progress-val-label').textContent=this.value+'%'">
+    </div>
+    <button class="save-btn" onclick="saveProgress()">СОХРАНИТЬ ПРОГРЕСС</button>
+  </div>
+</div>
+
+<!-- CHAT MODAL -->
+<div class="modal-overlay hidden" id="chat-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('chat-modal')">✕</button>
+    <div class="modal-title">ДИАЛОГ С JARVIS</div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" type="text" id="chat-input" placeholder="Введите сообщение..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- HEADER -->
+  <header>
+    <div class="header-logo">J.A.R.V.I.S.</div>
+    <div class="header-time" id="header-time">--:--</div>
+    <div class="header-icons">
+      <button class="icon-btn" onclick="openModal('chat-modal');loadChatHistory()">💬</button>
+      <button class="icon-btn" onclick="showTab('settings')">⚙</button>
+    </div>
+  </header>
+
+  <!-- SPHERE SECTION -->
+  <div class="sphere-section">
+    <div class="sphere-ambient"></div>
+    <div class="ring ring-3"></div>
+    <div class="ring ring-2"></div>
+    <div class="ring ring-1"></div>
+
+    <div class="sphere-container" id="sphere-container" onclick="onSphereClick()">
+      <canvas id="sphere-canvas" width="360" height="360"></canvas>
+      <div class="sphere-glow-overlay"></div>
+    </div>
+
+    <div class="jarvis-speech">
+      <div class="speech-text" id="speech-text">Готов к работе, сэр.</div>
+    </div>
+  </div>
+
+  <!-- VOICE SECTION -->
+  <div class="voice-section">
+    <button class="ai-btn" id="ai-btn" onclick="triggerAI()" title="Нейросеть">🧠</button>
+    <button class="voice-btn" id="voice-btn" onclick="toggleVoice()">🎤</button>
+    <button class="add-btn" style="align-self:center;padding:12px 16px;font-size:14px;" onclick="openModal('task-modal')">＋</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('today')" id="tab-today">СЕГОДНЯ</div>
+    <div class="tab" onclick="showTab('goals')" id="tab-goals">ЦЕЛИ</div>
+    <div class="tab" onclick="showTab('schedule')" id="tab-schedule">ГРАФИК</div>
+    <div class="tab" onclick="showTab('stats')" id="tab-stats">АНАЛИЗ</div>
+    <div class="tab" onclick="showTab('settings')" id="tab-settings">СИСТЕМА</div>
+  </div>
+
+  <!-- ── TODAY PANEL ── -->
+  <div class="panel active" id="panel-today">
+    <div class="section-header">
+      <div class="section-title">Задачи сегодня</div>
+      <button class="add-btn" onclick="openModal('task-modal')">+ Добавить</button>
+    </div>
+    <div id="tasks-today-list"></div>
+  </div>
+
+  <!-- ── GOALS PANEL ── -->
+  <div class="panel" id="panel-goals">
+    <div class="section-header">
+      <div class="section-title">Иерархия целей</div>
+      <button class="add-btn" onclick="openModal('task-modal')">+ Цель</button>
+    </div>
+    <div id="goals-list"></div>
+  </div>
+
+  <!-- ── SCHEDULE PANEL ── -->
+  <div class="panel" id="panel-schedule">
+    <div class="section-header">
+      <div class="section-title">Расписание дня</div>
+      <label class="upload-btn" style="display:inline-block;width:auto;padding:6px 14px;font-size:11px;">
+        📂 Загрузить JSON
+        <input type="file" id="schedule-file" accept=".json" onchange="loadSchedule(event)" style="display:none">
+      </label>
+    </div>
+    <div id="schedule-list"></div>
+  </div>
+
+  <!-- ── STATS PANEL ── -->
+  <div class="panel" id="panel-stats">
+    <div class="section-title" style="margin-bottom:16px;">АНАЛИТИКА</div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="ring-chart-wrap">
+      <div class="ring-chart">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="55" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="12"/>
+          <circle cx="70" cy="70" r="55" fill="none" stroke="var(--blue)" stroke-width="12"
+            stroke-linecap="round" stroke-dasharray="345.4" id="ring-chart-circle"
+            stroke-dashoffset="345.4" style="transition:stroke-dashoffset 1s ease;filter:drop-shadow(0 0 8px var(--blue))"/>
+        </svg>
+        <div class="ring-chart-label">
+          <div class="ring-chart-pct" id="ring-chart-pct">0%</div>
+          <div class="ring-chart-sub">СЕГОДНЯ</div>
+        </div>
+      </div>
+    </div>
+    <div class="ai-analysis" id="ai-analysis-section">
+      <div class="ai-analysis-header">⚡ АНАЛИЗ JARVIS</div>
+      <div class="ai-analysis-text" id="ai-analysis-text">Нажмите 🧠 для анализа продуктивности с помощью ИИ.</div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS PANEL ── -->
+  <div class="panel" id="panel-settings">
+    <div class="settings-group">
+      <div class="settings-title">Нейросеть JARVIS</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Groq API ключ</div>
+          <div class="settings-sub">console.groq.com — бесплатно</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <input type="password" id="groq-key-input" placeholder="gsk_...">
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Включить нейросеть</div>
+        <div class="toggle" id="ai-toggle" onclick="toggleAI()"></div>
+      </div>
+      <button class="save-btn" onclick="saveGroqKey()">СОХРАНИТЬ КЛЮЧ</button>
+      <div style="margin-top:12px;padding:12px;background:rgba(0,212,255,0.05);border-radius:8px;border:1px solid var(--border);">
+        <div style="font-size:10px;color:var(--text-dim);line-height:1.8;">
+          1. Зайдите на <strong style="color:var(--blue)">console.groq.com</strong><br>
+          2. Создайте бесплатный аккаунт<br>
+          3. API Keys → Create API Key<br>
+          4. Скопируйте ключ сюда
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-title">Голос JARVIS</div>
+      <div class="settings-row">
+        <div class="settings-label">Голосовые ответы</div>
+        <div class="toggle" id="voice-toggle" onclick="toggleVoiceResponse()"></div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Язык распознавания</div>
+        <select id="speech-lang" style="max-width:160px;">
+          <option value="ru-RU">Русский</option>
+          <option value="en-US">English</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-title">Уведомления</div>
+      <div class="settings-row">
+        <div class="settings-label">Push-уведомления</div>
+        <button class="add-btn" onclick="requestNotifications()">Включить</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-title">Данные</div>
+      <button class="save-btn" style="background:rgba(255,17,68,0.05);border-color:var(--red);color:var(--red);" onclick="clearAllData()">⚠ СБРОСИТЬ ВСЕ ДАННЫЕ</button>
+    </div>
+
+    <div style="text-align:center;padding:20px;color:var(--text-dim);font-size:9px;letter-spacing:2px;">
+      J.A.R.V.I.S. v2.0 // STARK INDUSTRIES<br>
+      Built for Shahboz // Vladivostok
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="showTab('today')" id="nav-today">
+    <div class="nav-icon">📋</div>СЕГОДНЯ
+  </div>
+  <div class="nav-item" onclick="showTab('goals')" id="nav-goals">
+    <div class="nav-icon">🎯</div>ЦЕЛИ
+  </div>
+  <div class="nav-item" onclick="showTab('schedule')" id="nav-schedule">
+    <div class="nav-icon">🗓</div>ГРАФИК
+  </div>
+  <div class="nav-item" onclick="showTab('stats')" id="nav-stats">
+    <div class="nav-icon">📊</div>АНАЛИЗ
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let tasks = JSON.parse(localStorage.getItem('jarvis_tasks') || '[]');
+let schedule = JSON.parse(localStorage.getItem('jarvis_schedule') || '[]');
+let chatHistory = JSON.parse(localStorage.getItem('jarvis_chat') || '[]');
+let settings = JSON.parse(localStorage.getItem('jarvis_settings') || '{"groqKey":"","aiEnabled":false,"voiceResponse":true,"speechLang":"ru-RU"}');
+let currentProgressTaskId = null;
+let isRecording = false;
+let recognition = null;
+let sphereMode = 'idle'; // idle, speaking, thinking, alert, happy
+let speechQueue = [];
+let isSpeaking = false;
+
+// ═══════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════
+window.addEventListener('load', () => {
+  initSphere();
+  updateClock();
+  setInterval(updateClock, 1000);
+  setInterval(checkDeadlines, 60000);
+  checkDeadlines();
+  applySettings();
+  renderAll();
+
+  setTimeout(() => {
+    document.getElementById('boot').classList.add('hide');
+    setTimeout(() => {
+      document.getElementById('boot').style.display = 'none';
+      greetUser();
+    }, 800);
+  }, 3000);
+});
+
+function greetUser() {
+  const h = new Date().getHours();
+  let greeting = h < 6 ? "Доброй ночи, сэр." : h < 12 ? "Доброе утро, сэр." : h < 17 ? "Добрый день, сэр." : "Добрый вечер, сэр.";
+  const todayTasks = getTodayTasks();
+  const overdue = tasks.filter(t => !t.done && isOverdue(t)).length;
+  let msg = greeting;
+  if (overdue > 0) {
+    msg += ` У вас ${overdue} просроченных задач!`;
+    setSphereMode('alert');
+  } else if (todayTasks.length > 0) {
+    msg += ` Сегодня ${todayTasks.length} задач. Продуктивного дня.`;
+    setSphereMode('idle');
+  } else {
+    msg += " Задач на сегодня нет. Добавьте новые цели.";
+    setSphereMode('happy');
+  }
+  jarvisSay(msg);
+}
+
+// ═══════════════════════════════════════
+//  SPHERE CANVAS
+// ═══════════════════════════════════════
+let sphereCtx, sphereAnim, spherePhase = 0;
+let waveAmplitude = 0, wavePulse = false;
+
+function initSphere() {
+  const canvas = document.getElementById('sphere-canvas');
+  sphereCtx = canvas.getContext('2d');
+  drawSphere();
+}
+
+function drawSphere() {
+  const ctx = sphereCtx;
+  const W = 360, H = 360, cx = W/2, cy = H/2, r = 150;
+  ctx.clearRect(0, 0, W, H);
+
+  // Color based on mode
+  let c1, c2, c3, glowColor;
+  if (sphereMode === 'alert') {
+    c1='#330008'; c2='#660011'; c3='#ff1144'; glowColor='#ff1144';
+  } else if (sphereMode === 'happy') {
+    c1='#002215'; c2='#003322'; c3='#00ff88'; glowColor='#00ff88';
+  } else if (sphereMode === 'thinking') {
+    c1='#001530'; c2='#002255'; c3='#0088ff'; glowColor='#0088ff';
+  } else if (sphereMode === 'speaking') {
+    c1='#001030'; c2='#002060'; c3='#00d4ff'; glowColor='#00d4ff';
+  } else {
+    c1='#000f22'; c2='#001840'; c3='#00d4ff'; glowColor='#00aadd';
+  }
+
+  // Outer glow
+  const outerGlow = ctx.createRadialGradient(cx, cy, r*0.8, cx, cy, r*1.1);
+  outerGlow.addColorStop(0, glowColor+'33');
+  outerGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = outerGlow;
+  ctx.beginPath(); ctx.arc(cx, cy, r*1.1, 0, Math.PI*2); ctx.fill();
+
+  // Main sphere gradient
+  const grad = ctx.createRadialGradient(cx - r*0.3, cy - r*0.3, r*0.05, cx, cy, r);
+  grad.addColorStop(0, c3+'cc');
+  grad.addColorStop(0.3, c2);
+  grad.addColorStop(1, c1);
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+
+  // Grid lines (horizontal)
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  ctx.strokeStyle = glowColor + '25';
+  ctx.lineWidth = 1;
+  for (let i = -r; i <= r; i += 30) {
+    const dy = i + Math.sin(spherePhase*0.5 + i*0.01)*5;
+    const halfW = Math.sqrt(Math.max(0, r*r - dy*dy));
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, cy + dy);
+    ctx.lineTo(cx + halfW, cy + dy);
+    ctx.stroke();
+  }
+  // Vertical lines
+  for (let i = -r; i <= r; i += 30) {
+    const dx = i;
+    const halfH = Math.sqrt(Math.max(0, r*r - dx*dx));
+    ctx.beginPath();
+    ctx.moveTo(cx + dx, cy - halfH);
+    ctx.lineTo(cx + dx, cy + halfH);
+    ctx.stroke();
+  }
+
+  // Wave rings when speaking
+  if (waveAmplitude > 0) {
+    for (let w = 0; w < 4; w++) {
+      const wPhase = spherePhase*3 + w * Math.PI * 0.5;
+      const wR = r * (0.3 + 0.6 * ((wPhase % (Math.PI*2)) / (Math.PI*2)));
+      const wA = waveAmplitude * Math.max(0, 1 - wR/r);
+      if (wR < r && wA > 0.05) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, wR, 0, Math.PI*2);
+        ctx.strokeStyle = glowColor + Math.floor(wA*0xff).toString(16).padStart(2,'0');
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  ctx.restore();
+
+  // Highlight
+  const highlight = ctx.createRadialGradient(cx - r*0.4, cy - r*0.4, 1, cx - r*0.3, cy - r*0.3, r*0.5);
+  highlight.addColorStop(0, 'rgba(255,255,255,0.2)');
+  highlight.addColorStop(1, 'transparent');
+  ctx.fillStyle = highlight;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+
+  // Center glow
+  const centerGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r*0.4);
+  centerGlow.addColorStop(0, glowColor + '40');
+  centerGlow.addColorStop(1, 'transparent');
+  ctx.fillStyle = centerGlow;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+
+  // Alert pulsing ring
+  if (sphereMode === 'alert') {
+    const pulseR = r + 10 + Math.sin(spherePhase*4)*8;
+    ctx.beginPath(); ctx.arc(cx, cy, pulseR, 0, Math.PI*2);
+    ctx.strokeStyle = '#ff1144' + Math.floor(80 + Math.sin(spherePhase*4)*60).toString(16).padStart(2,'0');
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  spherePhase += 0.025;
+  if (sphereMode === 'speaking') waveAmplitude = 0.8 + Math.sin(spherePhase*8)*0.2;
+  else if (sphereMode === 'thinking') waveAmplitude = 0.3 + Math.sin(spherePhase*3)*0.1;
+  else waveAmplitude = Math.max(0, waveAmplitude - 0.02);
+
+  requestAnimationFrame(drawSphere);
+}
+
+function setSphereMode(mode) {
+  sphereMode = mode;
+  const container = document.getElementById('sphere-container');
+  container.classList.toggle('alert', mode === 'alert');
+}
+
+function onSphereClick() {
+  setSphereMode('thinking');
+  jarvisSay("Слушаю вас, сэр. Нажмите микрофон или введите команду.");
+  setTimeout(() => setSphereMode('idle'), 2000);
+}
+
+// ═══════════════════════════════════════
+//  JARVIS SPEECH
+// ═══════════════════════════════════════
+let typingTimeout = null;
+
+function jarvisSay(text, isAlert = false) {
+  setSphereMode('speaking');
+  const el = document.getElementById('speech-text');
+
+  if (typingTimeout) clearTimeout(typingTimeout);
+  let i = 0, displayed = '';
+  el.textContent = '';
+
+  function typeChar() {
+    if (i < text.length) {
+      displayed += text[i++];
+      el.textContent = displayed;
+      typingTimeout = setTimeout(typeChar, 28);
+    } else {
+      setTimeout(() => { if (sphereMode !== 'alert') setSphereMode('idle'); }, 1500);
+    }
+  }
+  typeChar();
+
+  if (settings.voiceResponse) speak(text);
+  if (isAlert) showToast(text, true);
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = settings.speechLang || 'ru-RU';
+  utt.rate = 0.95;
+  utt.pitch = 0.85;
+  utt.volume = 1;
+  window.speechSynthesis.speak(utt);
+}
+
+// ═══════════════════════════════════════
+//  VOICE INPUT
+// ═══════════════════════════════════════
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    jarvisSay("Голосовое управление недоступно в этом браузере, сэр. Используйте Chrome.");
+    return;
+  }
+  if (isRecording) {
+    stopVoice();
+  } else {
+    startVoice();
+  }
+}
+
+function startVoice() {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new Rec();
+  recognition.lang = settings.speechLang || 'ru-RU';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('voice-btn').classList.add('recording');
+    setSphereMode('speaking');
+    jarvisSay("Слушаю...");
+  };
+
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    processVoiceCommand(transcript);
+  };
+
+  recognition.onerror = () => {
+    stopVoice();
+    jarvisSay("Не расслышал, сэр. Попробуйте ещё раз.");
+  };
+
+  recognition.onend = () => stopVoice();
+  recognition.start();
+}
+
+function stopVoice() {
+  isRecording = false;
+  document.getElementById('voice-btn').classList.remove('recording');
+  if (recognition) { try { recognition.stop(); } catch(e) {} }
+  setSphereMode('idle');
+}
+
+function processVoiceCommand(text) {
+  const t = text.toLowerCase();
+  addChatMessage('user', text);
+
+  setSphereMode('thinking');
+  jarvisSay("Обрабатываю команду...");
+
+  // Parse commands
+  if (t.includes('добавь задачу') || t.includes('создай задачу') || t.includes('новая задача')) {
+    const taskName = text.replace(/добавь задачу|создай задачу|новая задача|jarvis|джарвис/gi, '').trim();
+    if (taskName) {
+      const task = createTask(taskName, null, 'day');
+      tasks.push(task);
+      saveTasks();
+      renderAll();
+      const response = `Задача добавлена: "${taskName}". Выполняйте, сэр.`;
+      jarvisSay(response);
+      addChatMessage('jarvis', response);
+    } else {
+      openModal('task-modal');
+      jarvisSay("Открываю форму добавления задачи, сэр.");
+    }
+  } else if (t.includes('статус') || t.includes('сколько задач') || t.includes('прогресс')) {
+    const todayTasks = getTodayTasks();
+    const done = todayTasks.filter(t => t.done).length;
+    const pct = todayTasks.length > 0 ? Math.round(done/todayTasks.length*100) : 0;
+    const response = `Сегодня ${todayTasks.length} задач. Выполнено ${done}. Прогресс: ${pct}%.`;
+    jarvisSay(response);
+    addChatMessage('jarvis', response);
+  } else if (t.includes('привет') || t.includes('здравствуй')) {
+    const response = "Добро пожаловать, сэр. Все системы работают штатно.";
+    jarvisSay(response);
+    addChatMessage('jarvis', response);
+  } else if (settings.aiEnabled && settings.groqKey) {
+    // Use AI for complex commands
+    callGroqAndRespond(text);
+  } else {
+    const response = `Команда получена: "${text}". Для умной обработки активируйте нейросеть в настройках.`;
+    jarvisSay(response);
+    addChatMessage('jarvis', response);
+  }
+}
+
+// ═══════════════════════════════════════
+//  GROQ AI
+// ═══════════════════════════════════════
+async function callGroqAPI(prompt, systemPrompt = '') {
+  if (!settings.groqKey) throw new Error('No API key');
+
+  const sys = systemPrompt || `Ты JARVIS — персональный ИИ-ассистент. Отвечай кратко, по-русски, обращайся к пользователю "сэр". 
+  Текущее время: ${new Date().toLocaleString('ru-RU')}. 
+  Задачи пользователя: ${JSON.stringify(tasks.slice(0,10))}.
+  Будь умным, немного холодным и профессиональным, как настоящий JARVIS.`;
+
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${settings.groqKey}`
+    },
+    body: JSON.stringify({
+      model: 'llama-3.3-70b-versatile',
+      messages: [
+        { role: 'system', content: sys },
+        { role: 'user', content: prompt }
+      ],
+      temperature: 0.7,
+      max_tokens: 500
+    })
+  });
+
+  if (!res.ok) throw new Error('API error: ' + res.status);
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+async function callGroqAndRespond(userMsg) {
+  setSphereMode('thinking');
+  jarvisSay("Обрабатываю...");
+
+  try {
+    const response = await callGroqAPI(userMsg);
+    jarvisSay(response);
+    addChatMessage('jarvis', response);
+  } catch(e) {
+    jarvisSay("Нейросеть временно недоступна, сэр. Проверьте API ключ.");
+  }
+}
+
+async function triggerAI() {
+  if (!settings.aiEnabled || !settings.groqKey) {
+    jarvisSay("Нейросеть отключена. Активируйте в настройках, сэр.");
+    openModal('chat-modal');
+    setTimeout(()=>{
+      addChatMessage('jarvis', "Для активации нейросети зайдите в Систему → введите Groq API ключ (бесплатно на console.groq.com).");
+    }, 100);
+    return;
+  }
+
+  setSphereMode('thinking');
+  jarvisSay("Анализирую вашу продуктивность...");
+
+  const todayTasks = getTodayTasks();
+  const done = todayTasks.filter(t => t.done).length;
+  const overdue = tasks.filter(t => !t.done && isOverdue(t)).length;
+
+  const prompt = `Проанализируй мою продуктивность:
+  - Задач сегодня: ${todayTasks.length}
+  - Выполнено: ${done}
+  - Просрочено всего: ${overdue}
+  - Список задач: ${JSON.stringify(todayTasks.slice(0,5))}
+  
+  Дай краткий анализ и 2-3 конкретные рекомендации. Обращайся "сэр".`;
+
+  try {
+    const analysis = await callGroqAPI(prompt);
+    document.getElementById('ai-analysis-text').textContent = analysis;
+    jarvisSay("Анализ готов, сэр. Проверьте вкладку Анализ.");
+    showTab('stats');
+  } catch(e) {
+    jarvisSay("Ошибка нейросети. Проверьте API ключ, сэр.");
+  }
+}
+
+// ═══════════════════════════════════════
+//  CHAT
+// ═══════════════════════════════════════
+function addChatMessage(role, text) {
+  chatHistory.push({ role, text, time: Date.now() });
+  if (chatHistory.length > 50) chatHistory.shift();
+  localStorage.setItem('jarvis_chat', JSON.stringify(chatHistory));
+  renderChat();
+}
+
+function renderChat() {
+  const el = document.getElementById('chat-messages');
+  if (!el) return;
+  el.innerHTML = chatHistory.slice(-20).map(m => `
+    <div class="chat-msg chat-msg-${m.role === 'jarvis' ? 'jarvis' : 'user'}">
+      <div class="chat-bubble">${m.text}</div>
+    </div>
+  `).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function loadChatHistory() { renderChat(); }
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addChatMessage('user', text);
+
+  if (settings.aiEnabled && settings.groqKey) {
+    setSphereMode('thinking');
+    try {
+      const res = await callGroqAPI(text);
+      addChatMessage('jarvis', res);
+      jarvisSay(res);
+    } catch(e) {
+      addChatMessage('jarvis', "Нейросеть недоступна, сэр.");
+    }
+  } else {
+    processVoiceCommand(text);
+  }
+}
+
+// ═══════════════════════════════════════
+//  TASKS
+// ═══════════════════════════════════════
+function createTask(name, deadline, level, year=null, month=null) {
+  return {
+    id: Date.now() + Math.random(),
+    name,
+    deadline,
+    level, // day, month, year
+    year,
+    month,
+    progress: 0,
+    done: false,
+    createdAt: Date.now()
+  };
+}
+
+function saveTasks() {
+  localStorage.setItem('jarvis_tasks', JSON.stringify(tasks));
+}
+
+function addTask() {
+  const name = document.getElementById('new-task-name').value.trim();
+  if (!name) { jarvisSay("Введите название задачи, сэр."); return; }
+
+  const deadline = document.getElementById('new-task-deadline').value.trim() || null;
+  const level = document.getElementById('new-task-level').value;
+  const year = document.getElementById('new-task-year').value.trim() || new Date().getFullYear().toString();
+  const month = document.getElementById('new-task-month').value.trim() || null;
+
+  const task = createTask(name, deadline, level, year, month);
+  tasks.push(task);
+  saveTasks();
+  renderAll();
+  closeModal('task-modal');
+
+  // Clear fields
+  ['new-task-name','new-task-deadline','new-task-month'].forEach(id => document.getElementById(id).value = '');
+
+  setSphereMode('happy');
+  const msgs = [
+    `Задача "${name}" добавлена. Продуктивного выполнения, сэр.`,
+    `Принято, сэр. "${name}" занесена в систему.`,
+    `Задача зарегистрирована. Готов к следующей команде.`
+  ];
+  jarvisSay(msgs[Math.floor(Math.random()*msgs.length)]);
+}
+
+function getTodayTasks() {
+  const today = new Date().toDateString();
+  return tasks.filter(t => {
+    if (t.level === 'day') return true;
+    if (t.deadline) {
+      const d = new Date(t.deadline);
+      if (!isNaN(d) && d.toDateString() === today) return true;
+    }
+    return false;
+  });
+}
+
+function isOverdue(task) {
+  if (!task.deadline || task.done) return false;
+  const d = new Date(task.deadline);
+  return !isNaN(d) && d < new Date();
+}
+
+function getDeadlineStatus(task) {
+  if (!task.deadline) return null;
+  const now = new Date();
+  const d = new Date(task.deadline);
+  if (isNaN(d)) return null;
+  const diff = d - now;
+  if (diff < 0) return 'overdue';
+  if (diff < 2*60*60*1000) return 'soon';
+  if (diff < 24*60*60*1000) return 'today';
+  return null;
+}
+
+function openProgressModal(taskId) {
+  currentProgressTaskId = taskId;
+  const task = tasks.find(t => t.id === taskId);
+  if (!task) return;
+  document.getElementById('progress-task-name').textContent = task.name;
+  const slider = document.getElementById('progress-slider');
+  slider.value = task.progress || 0;
+  document.getElementById('progress-val-label').textContent = (task.progress || 0) + '%';
+  openModal('progress-modal');
+}
+
+function saveProgress() {
+  const pct = parseInt(document.getElementById('progress-slider').value);
+  const task = tasks.find(t => t.id === currentProgressTaskId);
+  if (!task) return;
+
+  const prevDone = task.done;
+  task.progress = pct;
+  if (pct >= 100) {
+    task.done = true;
+    task.progress = 100;
+    if (!prevDone) celebrate();
+  }
+
+  saveTasks();
+  renderAll();
+  closeModal('progress-modal');
+
+  // JARVIS commentary
+  let msg;
+  if (pct >= 100) msg = `Превосходно, сэр! Задача "${task.name}" выполнена полностью!`;
+  else if (pct >= 75) msg = `Вы выполнили ${pct}% задачи. Почти готово, сэр!`;
+  else if (pct >= 50) msg = `Прогресс ${pct}%. Отличный темп, сэр.`;
+  else msg = `Прогресс обновлён: ${pct}%. Продолжайте, сэр.`;
+  jarvisSay(msg);
+
+  // Check overall today
+  checkDailyProgress();
+}
+
+function checkDailyProgress() {
+  const today = getTodayTasks();
+  const done = today.filter(t => t.done).length;
+  if (today.length > 0 && done === today.length) {
+    setTimeout(() => {
+      jarvisSay("Все задачи на сегодня выполнены! Невероятная продуктивность, сэр!", false);
+      celebrate();
+    }, 1500);
+  }
+}
+
+function deleteTask(taskId) {
+  if (!confirm('Удалить задачу?')) return;
+  tasks = tasks.filter(t => t.id !== taskId);
+  saveTasks();
+  renderAll();
+  jarvisSay("Задача удалена, сэр.");
+}
+
+// ═══════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════
+function renderAll() {
+  renderTodayTasks();
+  renderGoals();
+  renderStats();
+  renderSchedule();
+}
+
+function renderTaskCard(task) {
+  const overdue = isOverdue(task);
+  const status = getDeadlineStatus(task);
+  const pct = task.progress || 0;
+
+  let tags = '';
+  if (task.done) tags += '<span class="task-tag tag-done">✓ ГОТОВО</span>';
+  else if (overdue) tags += '<span class="task-tag tag-overdue">⚠ ПРОСРОЧЕНО</span>';
+  else if (status === 'soon') tags += '<span class="task-tag tag-soon">⏰ СКОРО</span>';
+  if (task.deadline) {
+    const d = new Date(task.deadline);
+    if (!isNaN(d)) tags += `<span class="task-tag">${d.toLocaleDateString('ru-RU')} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}</span>`;
+  }
+
+  return `<div class="task-card ${overdue&&!task.done?'overdue':''} ${task.done?'done':''}">
+    <div class="task-header">
+      <div class="task-name ${task.done?'task-done-name':''}">${task.name}</div>
+    </div>
+    <div class="task-meta">${tags}</div>
+    <div class="task-progress-row">
+      <div class="task-progress-bar">
+        <div class="task-progress-fill ${task.done?'done':''}" style="width:${pct}%"></div>
+      </div>
+      <div class="task-pct">${pct}%</div>
+    </div>
+    <div class="task-controls">
+      ${!task.done ? `<button class="task-ctrl-btn" onclick="openProgressModal(${task.id})">📈 Прогресс</button>` : ''}
+      <button class="task-ctrl-btn danger" onclick="deleteTask(${task.id})">🗑</button>
+    </div>
+  </div>`;
+}
+
+function renderTodayTasks() {
+  const el = document.getElementById('tasks-today-list');
+  const today = getTodayTasks();
+  if (today.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div>Задач нет, сэр.<br>Добавьте первую командой или кнопкой +</div>`;
+    return;
+  }
+  // Sort: not done first, then done
+  const sorted = [...today].sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const ao = isOverdue(a), bo = isOverdue(b);
+    if (ao !== bo) return ao ? -1 : 1;
+    return 0;
+  });
+  el.innerHTML = sorted.map(renderTaskCard).join('');
+}
+
+function renderGoals() {
+  const el = document.getElementById('goals-list');
+  const goals = tasks.filter(t => t.level === 'year' || t.level === 'month');
+
+  if (goals.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🎯</div>Нет долгосрочных целей.<br>Добавьте цель на год или месяц.</div>`;
+    return;
+  }
+
+  // Group by year
+  const years = {};
+  goals.forEach(t => {
+    const y = t.year || new Date().getFullYear().toString();
+    if (!years[y]) years[y] = { year: y, months: {}, tasks: [] };
+    if (t.level === 'year') years[y].tasks.push(t);
+    else {
+      const m = t.month || 'Без месяца';
+      if (!years[y].months[m]) years[y].months[m] = [];
+      years[y].months[m].push(t);
+    }
+  });
+
+  el.innerHTML = Object.values(years).map(yr => `
+    <div class="goal-year">
+      <div class="goal-year-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+        <div class="goal-year-title">📅 ${yr.year}</div>
+        <div style="color:var(--text-dim);font-size:12px;">▼</div>
+      </div>
+      <div class="goal-children">
+        ${yr.tasks.map(renderTaskCard).join('')}
+        ${Object.entries(yr.months).map(([m, mTasks]) => `
+          <div class="goal-month">
+            <div class="goal-month-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+              <span>📆 ${m}</span>
+              <span>${mTasks.filter(t=>t.done).length}/${mTasks.length}</span>
+            </div>
+            <div class="goal-month-children">
+              ${mTasks.map(renderTaskCard).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderStats() {
+  const todayTasks = getTodayTasks();
+  const done = todayTasks.filter(t => t.done).length;
+  const overdue = tasks.filter(t => !t.done && isOverdue(t)).length;
+  const total = tasks.length;
+  const pct = todayTasks.length > 0 ? Math.round(done/todayTasks.length*100) : 0;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-num">${done}</div>
+      <div class="stat-label">Выполнено сегодня</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:${overdue>0?'var(--red)':'var(--green)'}">${overdue}</div>
+      <div class="stat-label">Просрочено</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${todayTasks.length}</div>
+      <div class="stat-label">Задач сегодня</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${total}</div>
+      <div class="stat-label">Всего задач</div>
+    </div>
+  `;
+
+  // Ring chart
+  const circumference = 345.4;
+  const offset = circumference - (pct/100)*circumference;
+  const circle = document.getElementById('ring-chart-circle');
+  if (circle) {
+    setTimeout(() => { circle.style.strokeDashoffset = offset; }, 100);
+    circle.style.stroke = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--blue)' : pct > 0 ? 'var(--orange)' : 'var(--blue)';
+  }
+  const pctEl = document.getElementById('ring-chart-pct');
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+function renderSchedule() {
+  const el = document.getElementById('schedule-list');
+  if (schedule.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🗓</div>Расписание не загружено.<br>Загрузите JSON файл.</div>`;
+    return;
+  }
+  el.innerHTML = schedule.map(slot => `
+    <div class="schedule-slot">
+      <div class="slot-time">${slot.time}</div>
+      <div class="slot-block ${slot.type === 'task' ? 'task-slot' : slot.type === 'free' ? 'free' : ''}">${slot.label}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+//  SCHEDULE
+// ═══════════════════════════════════════
+function loadSchedule(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      schedule = data.schedule || data;
+      localStorage.setItem('jarvis_schedule', JSON.stringify(schedule));
+      renderSchedule();
+      jarvisSay("Расписание загружено. Анализирую свободное время, сэр.");
+    } catch {
+      jarvisSay("Ошибка загрузки JSON, сэр. Проверьте формат файла.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════
+//  DEADLINES CHECK
+// ═══════════════════════════════════════
+let notifiedTasks = new Set(JSON.parse(localStorage.getItem('jarvis_notified') || '[]'));
+
+function checkDeadlines() {
+  const now = new Date();
+  tasks.forEach(task => {
+    if (task.done || !task.deadline) return;
+    const d = new Date(task.deadline);
+    if (isNaN(d)) return;
+
+    const diff = d - now;
+    const key24 = task.id + '_24h';
+    const key2 = task.id + '_2h';
+    const key1 = task.id + '_1h';
+    const key15 = task.id + '_15m';
+    const keyDead = task.id + '_dead';
+
+    if (diff > 0 && diff < 24*60*60*1000 && !notifiedTasks.has(key24)) {
+      notifiedTasks.add(key24);
+      notify(`Сэр, до дедлайна "${task.name}" осталось 24 часа.`, false);
+    }
+    if (diff > 0 && diff < 2*60*60*1000 && !notifiedTasks.has(key2)) {
+      notifiedTasks.add(key2);
+      notify(`Сэр, осталось 2 часа до "${task.name}".`, true);
+    }
+    if (diff > 0 && diff < 60*60*1000 && !notifiedTasks.has(key1)) {
+      notifiedTasks.add(key1);
+      notify(`Внимание, сэр! Час до дедлайна: "${task.name}".`, true);
+    }
+    if (diff > 0 && diff < 15*60*1000 && !notifiedTasks.has(key15)) {
+      notifiedTasks.add(key15);
+      notify(`КРИТИЧНО: 15 минут до "${task.name}", сэр!`, true);
+    }
+    if (diff <= 0 && diff > -60*60*1000 && !notifiedTasks.has(keyDead)) {
+      notifiedTasks.add(keyDead);
+      notify(`Сэр, время вышло по задаче "${task.name}". Вы выполнили её?`, true);
+      setSphereMode('alert');
+    }
+    if (diff <= -24*60*60*1000 && !notifiedTasks.has(keyDead+'24')) {
+      notifiedTasks.add(keyDead+'24');
+      notify(`Сэр, задача "${task.name}" просрочена на 24 часа. Немедленно займитесь!`, true);
+      setSphereMode('alert');
+    }
+  });
+
+  localStorage.setItem('jarvis_notified', JSON.stringify([...notifiedTasks]));
+  updateOverdueState();
+}
+
+function updateOverdueState() {
+  const overdue = tasks.filter(t => !t.done && isOverdue(t)).length;
+  if (overdue > 0) setSphereMode('alert');
+  else if (sphereMode === 'alert') setSphereMode('idle');
+}
+
+function notify(msg, isAlert) {
+  showToast(msg, isAlert);
+  if (isAlert) jarvisSay(msg, true);
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('J.A.R.V.I.S.', { body: msg, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="%23000a1a"/><circle cx="16" cy="16" r="10" fill="none" stroke="%2300d4ff" stroke-width="2"/></svg>' });
+  }
+}
+
+function requestNotifications() {
+  if ('Notification' in window) {
+    Notification.requestPermission().then(perm => {
+      jarvisSay(perm === 'granted' ? "Уведомления активированы, сэр." : "Уведомления отклонены. Работаю в тихом режиме.");
+    });
+  }
+}
+
+// ═══════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════
+function showTab(tab) {
+  ['today','goals','schedule','stats','settings'].forEach(t => {
+    document.getElementById('panel-'+t).classList.toggle('active', t === tab);
+    const tabEl = document.getElementById('tab-'+t);
+    if (tabEl) tabEl.classList.toggle('active', t === tab);
+    const navEl = document.getElementById('nav-'+t);
+    if (navEl) navEl.classList.toggle('active', t === tab);
+  });
+  if (tab === 'stats') setTimeout(renderStats, 100);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.add('hidden');
+  });
+});
+
+let toastTimer;
+function showToast(msg, isAlert = false) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.className = 'toast show' + (isAlert ? ' alert' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function celebrate() {
+  const el = document.getElementById('celebrate');
+  el.classList.add('show');
+  el.innerHTML = '';
+
+  for (let i = 0; i < 40; i++) {
+    const dot = document.createElement('div');
+    const colors = ['#00d4ff','#00ff88','#fff','#ffcc00','#ff6600'];
+    dot.style.cssText = `
+      position:absolute;
+      width:${4+Math.random()*8}px;
+      height:${4+Math.random()*8}px;
+      border-radius:50%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      left:${Math.random()*100}%;
+      top:${30+Math.random()*40}%;
+      animation: celebFall ${1+Math.random()*2}s ease-out forwards;
+      box-shadow:0 0 6px currentColor;
+    `;
+    el.appendChild(dot);
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes celebFall { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(${-200-Math.random()*300}px) scale(0)} }`;
+  document.head.appendChild(style);
+
+  setSphereMode('happy');
+  setTimeout(() => { el.classList.remove('show'); setSphereMode('idle'); }, 3000);
+}
+
+// ═══════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════
+function applySettings() {
+  document.getElementById('groq-key-input').value = settings.groqKey || '';
+  document.getElementById('ai-toggle').classList.toggle('on', settings.aiEnabled);
+  document.getElementById('voice-toggle').classList.toggle('on', settings.voiceResponse);
+  const aiBtn = document.getElementById('ai-btn');
+  aiBtn.classList.toggle('disabled', !settings.aiEnabled);
+  document.getElementById('speech-lang').value = settings.speechLang || 'ru-RU';
+}
+
+function saveGroqKey() {
+  settings.groqKey = document.getElementById('groq-key-input').value.trim();
+  saveSettings();
+  jarvisSay(settings.groqKey ? "Ключ сохранён. Активируйте нейросеть, сэр." : "Ключ удалён.");
+}
+
+function toggleAI() {
+  if (!settings.groqKey) {
+    jarvisSay("Сначала введите API ключ Groq, сэр.");
+    return;
+  }
+  settings.aiEnabled = !settings.aiEnabled;
+  saveSettings();
+  applySettings();
+  jarvisSay(settings.aiEnabled ? "Нейросеть активирована. JARVIS-мозг онлайн, сэр." : "Нейросеть отключена.");
+}
+
+function toggleVoiceResponse() {
+  settings.voiceResponse = !settings.voiceResponse;
+  saveSettings();
+  applySettings();
+  jarvisSay(settings.voiceResponse ? "Голосовые ответы включены." : "Перехожу в текстовый режим.");
+}
+
+function saveSettings() {
+  localStorage.setItem('jarvis_settings', JSON.stringify(settings));
+}
+
+function clearAllData() {
+  if (!confirm('Удалить ВСЕ данные JARVIS?')) return;
+  localStorage.clear();
+  tasks = []; schedule = []; chatHistory = [];
+  settings = { groqKey:'', aiEnabled:false, voiceResponse:true, speechLang:'ru-RU' };
+  renderAll();
+  applySettings();
+  jarvisSay("Все данные удалены. Начинаем с чистого листа, сэр.");
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('header-time').textContent =
+    now.toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+</script>
+</body>
+</html>

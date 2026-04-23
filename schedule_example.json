@@ -1,0 +1,20 @@
+{
+  "schedule": [
+    { "time": "06:30", "label": "Подъём / утренняя рутина", "type": "personal" },
+    { "time": "07:00", "label": "Завтрак", "type": "personal" },
+    { "time": "07:30", "label": "Свободное время", "type": "free" },
+    { "time": "08:00", "label": "Учёба — лекции / пары", "type": "study" },
+    { "time": "10:00", "label": "Перерыв", "type": "free" },
+    { "time": "10:15", "label": "Учёба — продолжение", "type": "study" },
+    { "time": "12:00", "label": "Обед", "type": "personal" },
+    { "time": "13:00", "label": "Свободное время / задачи", "type": "free" },
+    { "time": "14:00", "label": "Работа над проектами", "type": "work" },
+    { "time": "16:00", "label": "Учёба — самостоятельная", "type": "study" },
+    { "time": "18:00", "label": "Спорт / прогулка", "type": "personal" },
+    { "time": "19:00", "label": "Ужин", "type": "personal" },
+    { "time": "19:30", "label": "Свободное время", "type": "free" },
+    { "time": "21:00", "label": "Личные проекты (блог, бот)", "type": "work" },
+    { "time": "22:30", "label": "Подготовка ко сну", "type": "personal" },
+    { "time": "23:00", "label": "Сон", "type": "sleep" }
+  ]
+}
